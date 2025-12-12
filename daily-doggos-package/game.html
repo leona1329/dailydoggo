@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dog Adventure Game</title>
+    <script src="https://cdn.jsdelivr.net/npm/p5@1.11.11/lib/p5.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/p5@1.11.11/lib/addons/p5.sound.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+        }
+        body {
+            width: 100%;
+            height: 100%;
+        }
+    </style>
+</head>
+<body>
+    <script>
+        let dog, toys, obstacles, trees, grassTufts, owner, treasureBox;
+        let level, treatCount, praiseText, praiseTimer;
+        let gameStarted, gameEnded;
+        let showTransition, transitionTimer;
+        const praises = ['Good Dog!', 'Nice!', 'Great Job!', 'Well Done!', 'Perfect!', 'Awesome!', 'Excellent!', 'Amazing!', 'You got it!', 'Wonderful!'];
+
+        function setup() {
+            createCanvas(800, 400);
+            initializeGame();
+        }
+
+        function initializeGame() {
+            dog = { x: width / 2, y: height - 50, vx: 0, vy: 0 };
+            toys = [];
+            obstacles = [];
+            trees = [];
+            grassTufts = [];
+            level = 1;
+            treatCount = 0;
+            praiseText = '';
+            praiseTimer = 0;
+            gameStarted = false;
+            gameEnded = false;
+            showTransition = false;
+            transitionTimer = 0;
+            owner = { x: width - 40, y: height - 40 };
+            treasureBox = { x: width / 2, y: 30 };
+
+            // Generate obstacles and trees
+            for (let i = 0; i < 4 + level; i++) {
+                obstacles.push({ x: random(50, width - 50), y: random(80, height - 100), w: 30, h: 30 });
+                trees.push({ x: random(50, width - 50), y: random(50, height - 120) });
+            }
+
+            // Generate grass tufts
+            for (let i = 0; i < 15; i++) {
+                grassTufts.push({ x: random(width), y: random(height - 80, height) });
+            }
+        }
+
+        function draw() {
+            if (gameEnded) {
+                drawEndingScreen();
+                return;
+            }
+            if (!gameStarted) {
+                drawStartScreen();
+                return;
+            }
+
+            drawBackground();
+            drawGrass();
+            drawTrees();
+            drawObstacles();
+            drawToys();
+            drawTreasureBox();
+            drawOwner();
+            
+            if (!showTransition) {
+                moveDog();
+                checkToyPickup();
+                checkLevelComplete();
+            }
+
+            drawDog();
+            drawUI();
+
+            if (showTransition) {
+                drawTransitionScreen();
+            }
+        }
+
+        function drawBackground() {
+            background(150, 200, 120);
+            // Sky gradient effect
+            fill(180, 220, 150);
+            rect(0, 0, width, height * 0.3);
+        }
+
+        function drawGrass() {
+            fill(100, 170, 80);
+            for (let tuft of grassTufts) {
+                triangle(tuft.x, tuft.y + 5, tuft.x - 3, tuft.y - 2, tuft.x + 3, tuft.y - 2);
+            }
+        }
+
+        function drawDog() {
+            // Body
+            fill(180, 120, 70);
+            ellipse(dog.x, dog.y, 45, 35);
+            
+            // Head
+            fill(200, 130, 80);
+            ellipse(dog.x + 18, dog.y - 12, 25, 23);
+            
+            // Snout
+            fill(220, 150, 100);
+            ellipse(dog.x + 28, dog.y - 8, 12, 10);
+            
+            // Eyes
+            fill(0);
+            circle(dog.x + 22, dog.y - 16, 4);
+            circle(dog.x + 28, dog.y - 16, 4);
+            
+            // Nose
+            fill(100, 50, 30);
+            circle(dog.x + 30, dog.y - 8, 3);
+            
+            // Ears
+            fill(150, 100, 60);
+            triangle(dog.x + 12, dog.y - 25, dog.x + 8, dog.y - 35, dog.x + 16, dog.y - 30);
+            triangle(dog.x + 24, dog.y - 25, dog.x + 20, dog.y - 35, dog.x + 28, dog.y - 30);
+            
+            // Tail
+            fill(180, 120, 70);
+            arc(dog.x - 20, dog.y, 20, 15, PI / 4, PI + PI / 4, CHORD);
+        }
+
+        function drawTrees() {
+            for (let tree of trees) {
+                // Trunk
+                fill(120, 80, 40);
+                rect(tree.x - 8, tree.y, 16, 35);
+                
+                // Foliage
+                fill(80, 140, 60);
+                triangle(tree.x - 25, tree.y, tree.x + 25, tree.y, tree.x, tree.y - 35);
+                triangle(tree.x - 20, tree.y - 15, tree.x + 20, tree.y - 15, tree.x, tree.y - 45);
+                triangle(tree.x - 15, tree.y - 30, tree.x + 15, tree.y - 30, tree.x, tree.y - 55);
+            }
+        }
+
+        function drawObstacles() {
+            for (let obstacle of obstacles) {
+                // Log
+                fill(150, 100, 50);
+                rect(obstacle.x - obstacle.w / 2, obstacle.y - obstacle.h / 2, obstacle.w, obstacle.h);
+                
+                // Wood rings
+                stroke(120, 70, 30);
+                noFill();
+                circle(obstacle.x - 5, obstacle.y, 4);
+                circle(obstacle.x + 5, obstacle.y, 4);
+                noStroke();
+            }
+        }
+
+        function drawToys() {
+            for (let toy of toys) {
+                // Toy ball
+                fill(255, 100, 100);
+                circle(toy.x, toy.y, 15);
+                
+                // Highlight
+                fill(255, 150, 150, 150);
+                circle(toy.x - 4, toy.y - 4, 5);
+            }
+        }
+
+        function drawTreasureBox() {
+            if (treatCount < 5 + level * 2) {
+                // Box
+                fill(200, 160, 80);
+                rect(treasureBox.x - 25, treasureBox.y - 15, 50, 20);
+                
+                // Lid
+                fill(180, 140, 60);
+                rect(treasureBox.x - 25, treasureBox.y - 20, 50, 8);
+                
+                // Gold shine
+                fill(255, 220, 50, 180);
+                rect(treasureBox.x - 20, treasureBox.y - 18, 15, 4);
+            }
+        }
+
+        function drawOwner() {
+            // Head
+            fill(220, 170, 130);
+            circle(owner.x, owner.y - 15, 16);
+            
+            // Body
+            fill(100, 150, 200);
+            rect(owner.x - 12, owner.y, 24, 25);
+            
+            // Arms
+            fill(220, 170, 130);
+            rect(owner.x - 18, owner.y + 3, 8, 3);
+            rect(owner.x + 10, owner.y + 3, 8, 3);
+        }
+
+        function moveDog() {
+            if (keyIsDown(LEFT_ARROW)) dog.x -= 6;
+            if (keyIsDown(RIGHT_ARROW)) dog.x += 6;
+            if (keyIsDown(UP_ARROW)) dog.y -= 5;
+            if (keyIsDown(DOWN_ARROW)) dog.y += 5;
+            
+            dog.x = constrain(dog.x, 30, width - 30);
+            dog.y = constrain(dog.y, 20, height - 30);
+            
+            // Collision detection with obstacles
+            for (let obstacle of obstacles) {
+                if (dog.x + 20 > obstacle.x - obstacle.w / 2 &&
+                    dog.x - 20 < obstacle.x + obstacle.w / 2 &&
+                    dog.y + 17 > obstacle.y - obstacle.h / 2 &&
+                    dog.y - 17 < obstacle.y + obstacle.h / 2) {
+                    // Push dog away
+                    dog.x -= 3;
+                }
+            }
+            
+            // Collision detection with trees
+            for (let tree of trees) {
+                if (dist(dog.x, dog.y, tree.x, tree.y) < 40) {
+                    dog.x -= 4;
+                }
+            }
+        }
+
+        function checkToyPickup() {
+            for (let i = toys.length - 1; i >= 0; i--) {
+                if (dist(dog.x, dog.y, toys[i].x, toys[i].y) < 30) {
+                    treatCount++;
+                    toys.splice(i, 1);
+                    praiseText = praises[floor(random(praises.length))];
+                    praiseTimer = 40;
+                }
+            }
+        }
+
+        function checkLevelComplete() {
+            if (treatCount >= 5 + level * 2 && dist(dog.x, dog.y, treasureBox.x, treasureBox.y) < 40) {
+                showTransition = true;
+                transitionTimer = 120;
+                level++;
+                treatCount = 0;
+                
+                // Reset dog position
+                dog = { x: width / 2, y: height - 50, vx: 0, vy: 0 };
+                
+                // Generate new obstacles and trees for new level
+                obstacles = [];
+                trees = [];
+                grassTufts = [];
+                
+                for (let i = 0; i < 4 + level; i++) {
+                    obstacles.push({ x: random(50, width - 50), y: random(80, height - 100), w: 30, h: 30 });
+                    trees.push({ x: random(50, width - 50), y: random(50, height - 120) });
+                }
+                
+                for (let i = 0; i < 15; i++) {
+                    grassTufts.push({ x: random(width), y: random(height - 80, height) });
+                }
+                
+                if (level > 3) {
+                    gameEnded = true;
+                }
+            }
+        }
+
+        function drawUI() {
+            fill(0);
+            textSize(18);
+            textWeight(BOLD);
+            text('Level: ' + level, 20, 30);
+            text('Toys: ' + treatCount + ' / ' + (5 + level * 2), 20, 55);
+            
+            if (praiseTimer > 0) {
+                textSize(24);
+                fill(255, 215, 0);
+                textAlign(CENTER);
+                text(praiseText, dog.x, dog.y - 50);
+                textAlign(LEFT);
+                praiseTimer--;
+            }
+        }
+
+        function drawStartScreen() {
+            background(100, 180, 150);
+            
+            fill(255);
+            textSize(50);
+            textAlign(CENTER);
+            textWeight(BOLD);
+            text('🐕 Dog Adventure', width / 2, height / 2 - 40);
+            
+            textSize(24);
+            textWeight(NORMAL);
+            text('Press SPACE to start', width / 2, height / 2 + 50);
+            
+            textSize(16);
+            fill(200, 255, 200);
+            text('Arrow Keys to move • Collect toys • Find the treasure box!', width / 2, height / 2 + 100);
+            
+            textAlign(LEFT);
+        }
+
+        function drawTransitionScreen() {
+            fill(0, 0, 0, 180);
+            rect(0, 0, width, height);
+            
+            fill(255);
+            textSize(40);
+            textAlign(CENTER);
+            textWeight(BOLD);
+            text('Level ' + (level - 1) + ' Complete! 🎉', width / 2, height / 2 - 30);
+            
+            textSize(20);
+            textWeight(NORMAL);
+            text('Get ready for Level ' + level, width / 2, height / 2 + 20);
+            text('Toys collected so far: ' + (treatCount === 0 ? (5 + (level - 1) * 2) : treatCount), width / 2, height / 2 + 50);
+            
+            textAlign(LEFT);
+            
+            transitionTimer--;
+            if (transitionTimer <= 0) {
+                showTransition = false;
+            }
+        }
+
+        function drawEndingScreen() {
+            background(100, 180, 150);
+            
+            fill(255);
+            textSize(50);
+            textAlign(CENTER);
+            textWeight(BOLD);
+            text('🎉 Game Over! 🎉', width / 2, height / 2 - 60);
+            
+            textSize(24);
+            textWeight(NORMAL);
+            text('All 3 Levels Complete!', width / 2, height / 2 - 10);
+            text('Total Toys Collected: ' + (treatCount + (5 + (level - 1) * 2)), width / 2, height / 2 + 30);
+            text('You are an amazing dog! 🐕', width / 2, height / 2 + 70);
+            
+            textSize(18);
+            text('Press R to restart', width / 2, height / 2 + 120);
+            
+            textAlign(LEFT);
+        }
+
+        function keyPressed() {
+            if (!gameStarted && key === ' ') {
+                gameStarted = true;
+                dog = { x: width / 2, y: height - 50, vx: 0, vy: 0 };
+                toys = [];
+                
+                // Generate initial toys for level 1
+                for (let i = 0; i < 5 + level * 2; i++) {
+                    toys.push({ 
+                        x: random(50, width - 50), 
+                        y: random(50, height - 100) 
+                    });
+                }
+                return false;
+            }
+            
+            if (gameEnded && (key === 'r' || key === 'R')) {
+                initializeGame();
+                return false;
+            }
+        }
+    </script>
+</body>
+</html>

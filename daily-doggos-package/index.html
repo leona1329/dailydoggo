@@ -1,0 +1,1135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DailyDoggos - Dog Community</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background-color: #ede7dc;
+            color: #5c5550;
+        }
+        
+        /* Header Navigation */
+        header {
+            background-color: #f5ede1;
+            border-bottom: 1px solid #d9cfc0;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+        }
+        
+        .header-container {
+            max-width: 100%;
+            margin: 0 auto;
+            padding: 0.5rem 1rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            width: 100%;
+        }
+        
+        .logo {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: #a88c7e;
+            cursor: pointer;
+        }
+        
+        .search-box {
+            flex: 1;
+            margin: 0 2rem;
+            position: relative;
+            min-width: 150px;
+        }
+        
+        .search-box input {
+            width: 100%;
+            padding: 0.5rem 1rem;
+            border: 1px solid #d9cfc0;
+            border-radius: 20px;
+            background-color: #f9f6f2;
+            outline: none;
+            transition: all 0.3s;
+            color: #5c5550;
+        }
+        
+        .search-box input:focus {
+            background-color: #fefdfb;
+            border-color: #a88c7e;
+        }
+        
+        .search-box input::placeholder {
+            color: #b8a89a;
+        }
+        
+        .header-actions {
+            display: flex;
+            gap: 1rem;
+            align-items: center;
+        }
+        
+        /* Pages Container */
+        .page {
+            display: none;
+        }
+        
+        .page.active {
+            display: block;
+        }
+        
+        /* Main Container */
+        .container {
+            max-width: 100%;
+            margin: 1rem auto;
+            display: grid;
+            grid-template-columns: 250px 1fr 300px;
+            gap: 1.5rem;
+            padding: 0 1rem;
+            width: 100%;
+        }
+        
+        /* Sidebar */
+        .sidebar {
+            background-color: #faf7f1;
+            border-radius: 8px;
+            padding: 1rem;
+            height: fit-content;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+        }
+        
+        .sidebar h3 {
+            margin-bottom: 1rem;
+            font-size: 0.9rem;
+            color: #9d8b7d;
+        }
+        
+        .sidebar ul {
+            list-style: none;
+        }
+        
+        .sidebar li {
+            padding: 0.5rem 0;
+            border-bottom: 1px solid #ede7dc;
+        }
+        
+        .sidebar a, .sidebar button {
+            text-decoration: none;
+            color: #5c5550;
+            transition: color 0.3s;
+            background: none;
+            border: none;
+            cursor: pointer;
+            width: 100%;
+            text-align: left;
+            font-size: 1rem;
+            padding: 0;
+        }
+        
+        .sidebar a:hover, .sidebar button:hover {
+            color: #a88c7e;
+        }
+        
+        .sidebar button.active {
+            color: #a88c7e;
+            font-weight: bold;
+        }
+        
+        /* Feed Area */
+        .feed {
+            background-color: #faf7f1;
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+        }
+        
+        /* Post Composer */
+        .composer {
+            padding: clamp(0.75rem, 3vw, 1.5rem);
+            border-bottom: 1px solid #e5dfd2;
+            display: flex;
+            gap: 1rem;
+        }
+        
+        .composer-avatar {
+            font-size: clamp(2rem, 5vw, 3rem);
+            line-height: 1;
+        }
+        
+        .composer-content {
+            flex: 1;
+        }
+        
+        .composer textarea {
+            width: 100%;
+            border: 1px solid #d9cfc0;
+            border-radius: 4px;
+            padding: 0.75rem;
+            font-family: inherit;
+            font-size: clamp(0.875rem, 2vw, 0.95rem);
+            resize: vertical;
+            min-height: 60px;
+            outline: none;
+            transition: all 0.3s;
+            background-color: #fefdfb;
+            color: #5c5550;
+        }
+        
+        .composer textarea:focus {
+            border-color: #a88c7e;
+            background-color: #fff;
+            box-shadow: 0 0 0 3px rgba(168, 140, 126, 0.1);
+        }
+        
+        .composer textarea::placeholder {
+            color: #b8a89a;
+        }
+        
+        .post-textarea {
+            resize: vertical;
+        }
+        
+        .composer-actions {
+            margin-top: 0.5rem;
+            display: flex;
+            justify-content: flex-end;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+        }
+        
+        .btn {
+            padding: 0.5rem 1rem;
+            border: none;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: clamp(0.8rem, 2vw, 0.9rem);
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+        
+        .btn-primary {
+            background-color: #a88c7e;
+            color: #fff;
+        }
+        
+        .btn-primary:hover {
+            background-color: #957a6b;
+        }
+        
+        .btn-secondary {
+            background-color: #ede7dc;
+            color: #5c5550;
+        }
+        
+        .btn-secondary:hover {
+            background-color: #dfd6c8;
+        }
+        
+        /* Posts */
+        .post {
+            padding: clamp(0.75rem, 3vw, 1.5rem);
+            border-bottom: 1px solid #e5dfd2;
+            transition: background-color 0.3s;
+        }
+        
+        .post:hover {
+            background-color: #f5ede1;
+        }
+        
+        .post-header {
+            display: flex;
+            gap: 1rem;
+        }
+        
+        .post-avatar {
+            font-size: clamp(2rem, 5vw, 2.5rem);
+            line-height: 1;
+            flex-shrink: 0;
+            cursor: pointer;
+        }
+        
+        .post-content {
+            flex: 1;
+        }
+        
+        .post-author {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            margin-bottom: 0.25rem;
+            flex-wrap: wrap;
+        }
+        
+        .post-author strong {
+            color: #5c5550;
+            cursor: pointer;
+            font-size: 1rem;
+        }
+        
+        .post-author .breed {
+            color: #9d8b7d;
+            font-size: 0.9rem;
+        }
+        
+        .post-author .age {
+            color: #b8a89a;
+            font-size: 0.85rem;
+        }
+        
+        .post-time {
+            color: #b8a89a;
+            font-size: 0.8rem;
+        }
+        
+        .post-text {
+            margin: 0.75rem 0;
+            line-height: 1.6;
+            color: #5c5550;
+            font-size: 1rem;
+        }
+        
+        .post-image {
+            margin: 1rem 0;
+            border-radius: 8px;
+            max-width: 100%;
+            background: linear-gradient(135deg, #c9b29d 0%, #a88c7e 100%);
+            min-height: 200px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #fefdfb;
+            font-size: 5rem;
+        }
+        
+        .post-actions {
+            margin-top: 0.75rem;
+            display: flex;
+            justify-content: space-around;
+            color: #b8a89a;
+            font-size: clamp(0.75rem, 2vw, 0.85rem);
+            flex-wrap: wrap;
+        }
+        
+        .post-action {
+            display: flex;
+            align-items: center;
+            gap: 0.25rem;
+            cursor: pointer;
+            transition: color 0.3s;
+            flex: 1;
+            justify-content: center;
+            padding: 0.5rem;
+            border-radius: 4px;
+            border: none;
+            background: none;
+            font-size: inherit;
+            min-width: 60px;
+        }
+        
+        .post-action:hover {
+            color: #a88c7e;
+            background-color: #ede7dc;
+        }
+        
+        .post-action.liked {
+            color: #a88c7e;
+        }
+        
+        /* Right Sidebar */
+        .right-sidebar {
+            background-color: #faf7f1;
+            border-radius: 8px;
+            padding: 1rem;
+            height: fit-content;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+        }
+        
+        .trending-item {
+            padding: 0.75rem 0;
+            border-bottom: 1px solid #ede7dc;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .trending-item:hover {
+            padding-left: 0.5rem;
+            color: #a88c7e;
+        }
+        
+        .trending-title {
+            font-weight: 600;
+            font-size: 0.95rem;
+            color: #5c5550;
+        }
+        
+        .trending-count {
+            color: #b8a89a;
+            font-size: 0.8rem;
+        }
+        
+        /* Profile Page */
+        .profile-container {
+            max-width: 100%;
+            margin: 1rem auto;
+            padding: 0 0.5rem;
+            width: 100%;
+        }
+        
+        .profile-wrapper {
+            display: grid;
+            grid-template-columns: 1fr 300px;
+            gap: 1.5rem;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        
+        .profile-card {
+            background-color: #faf7f1;
+            border-radius: 8px;
+            padding: clamp(1rem, 5vw, 2rem);
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+            margin-bottom: 1.5rem;
+        }
+        
+        .profile-photo-sidebar {
+            background-color: #faf7f1;
+            border-radius: 8px;
+            padding: 1.5rem;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+            height: fit-content;
+            position: sticky;
+            top: 80px;
+        }
+        
+        .profile-photo-container {
+            width: 100%;
+            border-radius: 8px;
+            overflow: hidden;
+            background-color: #f5ede1;
+            min-height: 300px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .profile-photo-container img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            border-radius: 8px;
+        }
+        
+        .profile-header {
+            display: flex;
+            align-items: flex-start;
+            gap: clamp(1rem, 5vw, 2rem);
+            margin-bottom: 2rem;
+            border-bottom: 1px solid #e5dfd2;
+            padding-bottom: 2rem;
+            flex-direction: row;
+        }
+        
+        .profile-avatar {
+            font-size: clamp(3rem, 10vw, 6rem);
+            line-height: 1;
+            flex-shrink: 0;
+        }
+        
+        .profile-info h1 {
+            font-size: clamp(1.5rem, 5vw, 2rem);
+            margin-bottom: 0.5rem;
+            color: #5c5550;
+        }
+        
+        .profile-info p {
+            color: #9d8b7d;
+            margin: 0.5rem 0;
+            font-size: 0.95rem;
+        }
+        
+        .info-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 1.5rem;
+            margin-top: 1.5rem;
+        }
+        
+        .info-item {
+            background-color: #ede7dc;
+            padding: 1.5rem;
+            border-radius: 4px;
+        }
+        
+        .info-label {
+            color: #b8a89a;
+            font-size: 0.9rem;
+            margin-bottom: 0.5rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        
+        .info-value {
+            font-weight: 600;
+            font-size: 1.1rem;
+            color: #5c5550;
+        }
+        
+        /* Messages Page */
+        .messages-container {
+            max-width: 900px;
+            margin: 1rem auto;
+            padding: 0 1rem;
+            display: grid;
+            grid-template-columns: 300px 1fr;
+            gap: 1.5rem;
+        }
+        
+        .friends-list {
+            background-color: #faf7f1;
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+        }
+        
+        .friend-item {
+            padding: clamp(0.75rem, 2vw, 1rem);
+            border-bottom: 1px solid #e5dfd2;
+            cursor: pointer;
+            transition: background-color 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            color: #5c5550;
+        }
+        
+        .friend-item:hover {
+            background-color: #f5ede1;
+        }
+        
+        .friend-item.active {
+            background-color: #f0e6d6;
+        }
+        
+        .friend-avatar {
+            font-size: clamp(1.5rem, 4vw, 2rem);
+            line-height: 1;
+            flex-shrink: 0;
+        }
+        
+        .friend-info {
+            flex: 1;
+            min-width: 0;
+        }
+        
+        .friend-name {
+            font-weight: 600;
+            margin-bottom: 0.25rem;
+            color: #5c5550;
+            font-size: clamp(0.875rem, 2vw, 1rem);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        
+        .friend-status {
+            color: #b8a89a;
+            font-size: clamp(0.7rem, 1.5vw, 0.8rem);
+        }
+        
+        .chat-window {
+            background-color: #faf7f1;
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+            display: flex;
+            flex-direction: column;
+            height: 600px;
+        }
+        
+        .chat-header {
+            padding: 1rem;
+            border-bottom: 1px solid #e5dfd2;
+            background-color: #f0e6d6;
+            color: #5c5550;
+        }
+        
+        .chat-messages {
+            flex: 1;
+            overflow-y: auto;
+            padding: 1rem;
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+        
+        .message {
+            display: flex;
+            gap: 0.5rem;
+            margin-bottom: 0.5rem;
+        }
+        
+        .message.sent {
+            justify-content: flex-end;
+        }
+        
+        .message-content {
+            background-color: #e5dfd2;
+            padding: 0.75rem 1rem;
+            border-radius: 8px;
+            max-width: 70%;
+            word-wrap: break-word;
+            color: #5c5550;
+        }
+        
+        .message.sent .message-content {
+            background-color: #a88c7e;
+            color: #fefdfb;
+        }
+        
+        .chat-input-area {
+            padding: 1rem;
+            border-top: 1px solid #e5dfd2;
+            display: flex;
+            gap: 0.5rem;
+            background-color: #faf7f1;
+        }
+        
+        .chat-input-area input {
+            flex: 1;
+            padding: 0.75rem;
+            border: 1px solid #d9cfc0;
+            border-radius: 20px;
+            outline: none;
+            transition: border-color 0.3s;
+            background-color: #fefdfb;
+            color: #5c5550;
+        }
+        
+        .chat-input-area input:focus {
+            border-color: #a88c7e;
+        }
+        
+        .chat-input-area input::placeholder {
+            color: #b8a89a;
+        }
+        
+        .chat-input-area button {
+            padding: 0.75rem 1.5rem;
+            background-color: #a88c7e;
+            color: #fff;
+            border: none;
+            border-radius: 20px;
+            cursor: pointer;
+            font-weight: 600;
+        }
+        
+        .chat-input-area button:hover {
+            background-color: #957a6b;
+        }
+        
+        /* Responsive */
+        @media (max-width: 1200px) {
+            .container {
+                grid-template-columns: 1fr 300px;
+                gap: 1rem;
+                padding: 0 0.5rem;
+            }
+            .left-sidebar {
+                display: none;
+            }
+        }
+        
+        @media (max-width: 1024px) {
+            .container {
+                grid-template-columns: 1fr;
+                max-width: 100%;
+            }
+            .right-sidebar {
+                display: none;
+            }
+            .profile-wrapper {
+                grid-template-columns: 1fr;
+            }
+            .profile-photo-sidebar {
+                display: none;
+            }
+            .header-container {
+                gap: 0.5rem;
+            }
+            .search-box {
+                margin: 0 1rem;
+            }
+        }
+        
+        @media (max-width: 768px) {
+            .container {
+                grid-template-columns: 1fr;
+                gap: 0.5rem;
+                padding: 0 0.5rem;
+                margin: 0.5rem auto;
+            }
+            .right-sidebar {
+                display: none;
+            }
+            .left-sidebar {
+                display: none;
+            }
+            .header-container {
+                flex-direction: column;
+                gap: 0.5rem;
+                padding: 0.5rem 0.5rem;
+            }
+            .logo {
+                font-size: 1.2rem;
+            }
+            .search-box {
+                margin: 0.5rem 0;
+                width: 100%;
+            }
+            .messages-container {
+                grid-template-columns: 1fr;
+            }
+            .sidebar {
+                padding: 0.75rem;
+            }
+            .feed {
+                border-radius: 4px;
+            }
+        }
+        
+        @media (max-width: 480px) {
+            .container {
+                padding: 0 0.25rem;
+                gap: 0.25rem;
+            }
+            .header-container {
+                padding: 0.25rem 0.5rem;
+                flex-wrap: wrap;
+            }
+            .logo {
+                font-size: 1rem;
+                flex-basis: 100%;
+            }
+            .search-box {
+                flex-basis: 100%;
+                margin: 0.25rem 0;
+            }
+            .header-actions {
+                flex-basis: 100%;
+                gap: 0.5rem;
+            }
+            .sidebar {
+                padding: 0.5rem;
+            }
+            .feed {
+                padding: 0.75rem;
+            }
+            .post-item {
+                padding: 0.75rem;
+            }
+            .profile-header {
+                flex-direction: column;
+                align-items: center;
+                text-align: center;
+                gap: 1rem;
+                padding-bottom: 1rem;
+            }
+            .profile-avatar {
+                margin: 0 auto;
+            }
+            .profile-info h1 {
+                font-size: 1.5rem;
+            }
+            .chat-messages {
+                max-height: 300px;
+            }
+        }
+        
+        /* Login Page */
+        .login-page {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, #a88c7e 0%, #d4b5a0 100%);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 9999;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+        }
+        
+        .login-page.show {
+            display: flex !important;
+        }
+        
+        .login-container {
+            background-color: #faf7f1;
+            border-radius: 12px;
+            padding: 3rem 2rem;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+            max-width: 400px;
+            width: 90%;
+            text-align: center;
+        }
+        
+        .login-title {
+            font-size: 2.5rem;
+            margin-bottom: 0.5rem;
+            color: #5c5550;
+        }
+        
+        .login-subtitle {
+            color: #b8a89a;
+            margin-bottom: 2rem;
+            font-size: 0.95rem;
+        }
+        
+        .login-form {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+        
+        .login-form input {
+            padding: 0.75rem;
+            border: 2px solid #d9cfc0;
+            border-radius: 6px;
+            font-size: 1rem;
+            outline: none;
+            transition: all 0.3s;
+            color: #5c5550;
+            background-color: #fefdfb;
+        }
+        
+        .login-form input:focus {
+            border-color: #a88c7e;
+            background-color: #fff;
+        }
+        
+        .login-form input::placeholder {
+            color: #b8a89a;
+        }
+        
+        .login-btn {
+            padding: 0.75rem;
+            background-color: #a88c7e;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin-top: 0.5rem;
+        }
+        
+        .login-btn:hover {
+            background-color: #957a6b;
+        }
+        
+        .login-error {
+            color: #d9534f;
+            font-size: 0.9rem;
+            margin-top: 0.5rem;
+            display: none;
+        }
+        
+        .login-error.show {
+            display: block;
+        }
+        
+        .login-dogs {
+            margin-top: 1.5rem;
+            padding-top: 1.5rem;
+            border-top: 1px solid #e5dfd2;
+            font-size: 0.9rem;
+            color: #b8a89a;
+        }
+        
+        .login-dogs p {
+            margin-bottom: 0.5rem;
+        }
+        
+        .dog-select {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 0.5rem;
+            margin-top: 0.75rem;
+        }
+        
+        .dog-option {
+            padding: 0.5rem;
+            border: 2px solid #d9cfc0;
+            border-radius: 6px;
+            cursor: pointer;
+            background-color: #fefdfb;
+            transition: all 0.3s;
+            font-size: 1.5rem;
+        }
+        
+        .dog-option:hover {
+            border-color: #a88c7e;
+            background-color: #f5ede1;
+        }
+        
+        .dog-option.selected {
+            border-color: #a88c7e;
+            background-color: #f0e6d6;
+        }
+        
+        /* Game Page */
+        .game-container {
+            max-width: 100%;
+            margin: 1rem auto;
+            padding: 0 1rem;
+            text-align: center;
+            width: 100%;
+        }
+        
+        .game-wrapper {
+            background-color: #faf7f1;
+            border-radius: 8px;
+            padding: 1rem;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+            width: 100%;
+            max-width: 100%;
+            min-height: 450px;
+            margin: 0 auto;
+            position: relative;
+        }
+        
+        .game-wrapper canvas {
+            display: block;
+            max-width: 100%;
+            height: auto;
+            border-radius: 4px;
+        }
+        
+        .game-instructions {
+            background-color: #faf7f1;
+            border-radius: 8px;
+            padding: 1.5rem;
+            margin-top: 1rem;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+            width: 100%;
+        }
+        
+        .game-instructions h2 {
+            color: #5c5550;
+            margin-bottom: 1rem;
+            font-size: clamp(1rem, 5vw, 1.3rem);
+        }
+        
+        .game-instructions p {
+            color: #5c5550;
+            line-height: 1.6;
+            margin: 0.5rem 0;
+        }
+    </style>
+</head>
+<body>
+    <!-- Login Page -->
+    <div id="login-page" class="login-page show">
+        <div class="login-container">
+            <div class="login-title">🐕 DailyDoggos</div>
+            <div class="login-subtitle">Welcome to the Dog Community</div>
+            <form class="login-form" onsubmit="handleLogin(event)">
+                <input type="text" id="username" placeholder="Username" required>
+                <input type="password" id="password" placeholder="Password" required>
+                <button type="submit" class="login-btn">Login</button>
+                <div class="login-error" id="login-error"></div>
+            </form>
+            
+            <div class="login-dogs">
+                <p>Or select a dog to continue:</p>
+                <div class="dog-select" id="dogSelect"></div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Header -->
+    <header>
+        <div class="header-container">
+            <div class="logo" onclick="showPage('home')">🐕 DailyDoggos</div>
+            <div class="search-box">
+                <input type="text" placeholder="Search posts or dogs...">
+            </div>
+            <div class="header-actions">
+                <button class="btn btn-primary" onclick="showPage('home')">Home</button>
+                <button class="btn btn-secondary" onclick="logout()">Logout</button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Home Page -->
+    <div id="home-page" class="page active">
+        <div class="container">
+            <!-- Left Sidebar -->
+        <aside class="sidebar left-sidebar">
+            <h3>Navigation</h3>
+            <ul>
+                <li><button onclick="showPage('home')" class="active">🏠 Home</button></li>
+                <li><button onclick="showPage('messages')">🔔 Messages</button></li>
+                <li><button onclick="showPage('profile')">👤 Profile</button></li>
+                <li><button onclick="showPage('game')">🎮 Game</button></li>
+            </ul>
+        </aside>            <!-- Feed -->
+            <main class="feed">
+                <!-- Composer -->
+                <div class="composer">
+                    <div class="composer-avatar" id="composerAvatar">🐕</div>
+                    <div class="composer-content">
+                        <textarea placeholder="Share what's happening today..." id="newPostText" class="post-textarea"></textarea>
+                        <div class="composer-actions">
+                            <button class="btn btn-secondary" title="Coming soon">📸 Image</button>
+                            <button class="btn btn-primary" onclick="addNewPost()">🐾 Post</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Posts Feed -->
+                <div id="postsContainer"></div>
+            </main>
+
+            <!-- Right Sidebar -->
+            <aside class="right-sidebar">
+                <h3>Trending Topics</h3>
+                <div class="trending-item">
+                    <div class="trending-title">#DogWalk</div>
+                    <div class="trending-count">128K barks</div>
+                </div>
+                <div class="trending-item">
+                    <div class="trending-title">#Selfie</div>
+                    <div class="trending-count">89K barks</div>
+                </div>
+                <div class="trending-item">
+                    <div class="trending-title">#Bored@Home</div>
+                    <div class="trending-count">56K barks</div>
+                </div>
+                <div class="trending-item">
+                    <div class="trending-title">#WhatIAte</div>
+                    <div class="trending-count">73K barks</div>
+                </div>
+                <div class="trending-item">
+                    <div class="trending-title">#WaitingForOwner</div>
+                    <div class="trending-count">92K barks</div>
+                </div>
+                <div class="trending-item">
+                    <div class="trending-title">#DogParty</div>
+                    <div class="trending-count">42K barks</div>
+                </div>
+            </aside>
+        </div>
+    </div>
+
+    <!-- Messages Page -->
+    <div id="messages-page" class="page">
+        <div class="messages-container">
+            <div class="friends-list" id="friendsList"></div>
+            <div class="chat-window">
+                <div class="chat-header" id="chatHeader">Select a friend to chat</div>
+                <div class="chat-messages" id="chatMessages"></div>
+                <div class="chat-input-area">
+                    <input type="text" placeholder="Type a message..." id="messageInput">
+                    <button onclick="sendMessage()">Send</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Profile Page -->
+    <div id="profile-page" class="page">
+        <div class="profile-container">
+            <div class="profile-wrapper">
+                <div class="profile-card">
+                    <div class="profile-header">
+                        <div class="profile-avatar" id="profileAvatar">🐕</div>
+                        <div class="profile-info">
+                            <h1 id="profileName">Lizi</h1>
+                            <p id="profileBreed">Jack Russell Terrier</p>
+                            <div class="info-grid">
+                                <div class="info-item">
+                                    <div class="info-label">Age</div>
+                                    <div class="info-value" id="profileAge">6 years old</div>
+                                </div>
+                                <div class="info-item">
+                                    <div class="info-label">Birthday</div>
+                                    <div class="info-value" id="profileBirthday">Dec 1, 2019</div>
+                                </div>
+                                <div class="info-item">
+                                    <div class="info-label">Color</div>
+                                    <div class="info-value" id="profileColor">-</div>
+                                </div>
+                                <div class="info-item">
+                                    <div class="info-label">Weight</div>
+                                    <div class="info-value" id="profileWeight">-</div>
+                                </div>
+                                <div class="info-item">
+                                    <div class="info-label">Favorite Food</div>
+                                    <div class="info-value" id="profileFavoriteFood">-</div>
+                                </div>
+                                <div class="info-item">
+                                    <div class="info-label">Favorite Activity</div>
+                                    <div class="info-value" id="profileFavoriteActivity">-</div>
+                                </div>
+                                <div class="info-item">
+                                    <div class="info-label">Personality</div>
+                                    <div class="info-value" id="profilePersonality">-</div>
+                                </div>
+                                <div class="info-item">
+                                    <div class="info-label">Posts</div>
+                                    <div class="info-value" id="profilePosts">0</div>
+                                </div>
+                                <div class="info-item">
+                                    <div class="info-label">Followers</div>
+                                    <div class="info-value" id="profileFollowers">0</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="profile-photo-sidebar">
+                    <div id="profilePhoto" class="profile-photo-container"></div>
+                </div>
+            </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Game Page -->
+    <div id="game-page" class="page">
+        <div style="max-width: 100%; margin: 0 auto; padding: 0.5rem; width: 100%; display: flex; justify-content: center;">
+            <div style="background-color: #faf7f1; border-radius: 8px; overflow: hidden; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05); width: 100%; max-width: 900px;">
+                <iframe src="https://editor.p5js.org/wangs858/full/N7XQialsZ" style="width: 100%; height: clamp(300px, 60vw, 500px); border: none; display: block;" title="Dog Adventure Game"></iframe>
+            </div>
+        </div>
+        <div style="max-width: 100%; margin: 0 auto; padding: 0.5rem; width: 100%; display: flex; justify-content: center;">
+            <div style="background-color: #faf7f1; border-radius: 8px; padding: clamp(0.75rem, 3vw, 1.5rem); margin-top: 1rem; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05); width: 100%; max-width: 900px;">
+                <h2 style="color: #5c5550; margin-bottom: 1rem; font-size: clamp(1rem, 5vw, 1.3rem);">🎮 How to Play</h2>
+                <ul style="list-style: none; color: #5c5550; line-height: 1.8; font-size: clamp(0.875rem, 2.5vw, 1rem);">
+                    <li>⬅️ ➡️ <strong>Arrow Keys:</strong> Move your dog left and right</li>
+                    <li>⬆️ ⬇️ <strong>Up/Down:</strong> Move up and down</li>
+                    <li>🎯 <strong>Collect Toys:</strong> Gather all the toys shown at the top</li>
+                    <li>📦 <strong>Treasure Box:</strong> Once you collect all toys, go to the treasure box to advance</li>
+                    <li>⚠️ <strong>Obstacles:</strong> Avoid trees and logs!</li>
+                    <li>⭐ <strong>3 Levels:</strong> Each level gets harder!</li>
+                    <li style="margin-top: 1rem;"><strong>SPACE</strong> to start • <strong>R</strong> to restart</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <script src="data.js"></script>
+
+</body>
+</html>
